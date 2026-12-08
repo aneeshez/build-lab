@@ -1,0 +1,217 @@
+{
+  "info": {
+    "_postman_id": "96622004-ba26-4c2b-becc-177611505984",
+    "name": "BuildLab Day 6 - Task API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58440401",
+    "_collection_link": "https://go.postman.co/collection/58440401-96622004-ba26-4c2b-becc-177611505984?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"rahul\",\n  \"password\": \"buildlab123\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Current User",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Token {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/me/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "me",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "List Tasks",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Token {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/tasks/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "tasks",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "List Projects",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Token {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/projects/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "projects",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "List Sprints",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Token {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/sprints/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "sprints",
+            ""
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "List Sprints",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Token {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/sprints/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sprints",
+                ""
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Tue, 08 Dec 2026 06:13:12 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.14.6"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Vary",
+              "value": "Accept"
+            },
+            {
+              "key": "Allow",
+              "value": "OPTIONS, POST, GET"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "DENY"
+            },
+            {
+              "key": "Content-Length",
+              "value": "760"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "same-origin"
+            },
+            {
+              "key": "Cross-Origin-Opener-Policy",
+              "value": "same-origin"
+            }
+          ],
+          "cookie": [],
+          "body": "[\n  {\n    \"id\": \"S-05\",\n    \"projectId\": \"attendance\",\n    \"name\": \"Sprint 05\",\n    \"goal\": \"Reports, parent SMS and release preparation\",\n    \"startDate\": \"2026-12-13\",\n    \"endDate\": \"2026-12-26\",\n    \"status\": \"planned\",\n    \"counts\": {\n      \"todo\": 6,\n      \"in_progress\": 0,\n      \"in_review\": 0,\n      \"completed\": 0,\n      \"blocked\": 0\n    }\n  },\n  {\n    \"id\": \"S-04\",\n    \"projectId\": \"attendance\",\n    \"name\": \"Sprint 04\",\n    \"goal\": \"Faculty view, Excel export and college SSO\",\n    \"startDate\": \"2026-11-29\",\n    \"endDate\": \"2026-12-12\",\n    \"status\": \"active\",\n    \"counts\": {\n      \"todo\": 1,\n      \"in_progress\": 6,\n      \"in_review\": 4,\n      \"completed\": 6,\n      \"blocked\": 1\n    }\n  },\n  {\n    \"id\": \"S-03\",\n    \"projectId\": \"attendance\",\n    \"name\": \"Sprint 03\",\n    \"goal\": \"Login, roles and the attendance database\",\n    \"startDate\": \"2026-11-15\",\n    \"endDate\": \"2026-11-28\",\n    \"status\": \"completed\",\n    \"counts\": {\n      \"todo\": 0,\n      \"in_progress\": 0,\n      \"in_review\": 0,\n      \"completed\": 3,\n      \"blocked\": 0\n    }\n  }\n]"
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ]
+}
