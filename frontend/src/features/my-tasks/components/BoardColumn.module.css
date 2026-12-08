@@ -1,0 +1,49 @@
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+  padding: var(--space-xs);
+  margin: calc(-1 * var(--space-xs));
+  border-radius: var(--radius-card-lg);
+  border: 1px dashed transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.over {
+  border-color: var(--border-panel);
+  background: rgba(243, 237, 241, 0.03);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--size-control);
+  padding: 0 var(--space-xl);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  font-size: 17px;
+}
+
+/* To-do header uses the selected-state gradient */
+.highlighted {
+  background: var(--gradient-active);
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-md);
+  white-space: nowrap;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.count {
+  color: var(--ink-secondary);
+}

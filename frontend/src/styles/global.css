@@ -1,0 +1,104 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+  color: var(--ink);
+  background: var(--bg-page);
+  background-image: var(--gradient-page);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--link-hover);
+}
+
+/* Thin dark scrollbars everywhere (boards and tables scroll inside panels) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #4a3c46 transparent;
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ----- Shared type styles (from the typography spec) ----- */
+.t-page-title {
+  font-size: 30px;
+  line-height: 35px;
+  font-weight: 400;
+}
+
+.t-subtitle {
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 300;
+  color: var(--ink-secondary);
+}
+
+.t-card-title {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 500;
+}
+
+.t-small {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.t-caption {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}

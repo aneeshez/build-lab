@@ -1,0 +1,86 @@
+/* Shared table look: header row on a tile, thin row dividers. Used by TaskTable, TeamMembersTable... */
+.scroll {
+  overflow: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-card) var(--space-lg);
+  background: var(--surface-tile);
+  color: var(--ink-secondary);
+  font-size: 15px;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th:first-child {
+  border-radius: var(--radius-tile) 0 0 var(--radius-tile);
+}
+
+.table th:last-child {
+  border-radius: 0 var(--radius-tile) var(--radius-tile) 0;
+}
+
+.table td {
+  padding: var(--space-card) var(--space-lg);
+  border-bottom: 1px solid var(--border-row);
+  vertical-align: middle;
+  color: var(--ink-nav);
+  font-size: 15px;
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.primary {
+  display: block;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--ink);
+}
+
+.secondary {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-muted);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.truncate {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.clickable:hover td {
+  background: rgba(243, 237, 241, 0.02);
+}
+
+.empty {
+  padding: var(--space-xl);
+  color: var(--ink-muted);
+}

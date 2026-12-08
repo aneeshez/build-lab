@@ -1,0 +1,53 @@
+.period {
+  font-size: 15px;
+}
+
+.body {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3xl);
+  padding: var(--space-xs) 0 var(--space-sm) var(--space-xs);
+}
+
+.legend {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.legend li {
+  display: grid;
+  grid-template-columns: 10px 1fr 40px 56px;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.count {
+  text-align: right;
+}
+
+.percent {
+  text-align: right;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 560px) {
+  .body {
+    flex-direction: column;
+  }
+  .legend {
+    width: 100%;
+  }
+}

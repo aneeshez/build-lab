@@ -1,0 +1,21 @@
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-card) var(--space-lg);
+  border-radius: var(--radius-tile);
+  border: 1px solid var(--border-tile);
+  background: var(--surface-panel);
+}
+
+.label {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-secondary);
+}
+
+.value {
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 600;
+}

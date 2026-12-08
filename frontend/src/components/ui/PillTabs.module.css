@@ -1,0 +1,26 @@
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.tab {
+  height: var(--size-control-md);
+  padding: 0 20px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--ink-muted);
+  background: transparent;
+  color: var(--ink);
+  font-size: 17px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.tab:hover {
+  border-color: var(--ink);
+}
+
+.active,
+.active:hover {
+  border-color: transparent;
+  background: var(--gradient-active);
+}

@@ -1,0 +1,48 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--border-row);
+}
+
+.list li:first-child {
+  padding-top: 0;
+}
+
+.list li:last-child {
+  border-bottom: 0;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font-size: 17px;
+  line-height: 22px;
+}
+
+.team {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-secondary);
+}
+
+.members {
+  flex-shrink: 0;
+  font-size: 15px;
+  color: var(--ink-secondary);
+}
+
+.list li.empty {
+  display: block;
+  color: var(--ink-muted);
+}

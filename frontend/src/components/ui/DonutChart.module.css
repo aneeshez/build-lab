@@ -1,0 +1,25 @@
+.wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.value {
+  font-size: 34px;
+  line-height: 37px;
+  font-weight: 600;
+}
+
+.label {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-secondary);
+}

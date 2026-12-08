@@ -1,0 +1,72 @@
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.current {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.current > span:first-child {
+  font-size: 14px;
+  padding: 5px 12px;
+}
+
+.steps {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.steps i {
+  width: 16px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(243, 237, 241, 0.1);
+}
+
+.reason {
+  display: flex;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-card);
+  border-radius: var(--radius-tile);
+  border: 1px solid var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-action);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.reason svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.buttons button {
+  font-size: 15px;
+}
+
+.buttons button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.readOnly {
+  font-size: 14px;
+  color: var(--ink-muted);
+}

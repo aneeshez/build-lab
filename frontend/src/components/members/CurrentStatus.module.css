@@ -1,0 +1,56 @@
+.callout {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-xl) var(--space-2xl);
+  border-radius: var(--radius-card-lg);
+  border: 1px solid;
+}
+
+.success {
+  --tone: var(--success);
+  background: linear-gradient(180deg, #1d2b22 0%, #111813 100%);
+  border-color: #2c4434;
+}
+
+.warning {
+  --tone: var(--warning);
+  background: linear-gradient(180deg, #2e2519 0%, #17130d 100%);
+  border-color: #4a3b26;
+}
+
+.danger {
+  --tone: var(--danger);
+  background: linear-gradient(180deg, #3a1f28 0%, #1a0f13 100%);
+  border-color: var(--danger-border);
+}
+
+.iconWrap {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--tone);
+}
+
+.title {
+  font-size: 22px;
+  line-height: 28px;
+  color: var(--tone);
+}
+
+.message {
+  margin-top: 2px;
+  font-size: 15px;
+  color: var(--ink-secondary);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}

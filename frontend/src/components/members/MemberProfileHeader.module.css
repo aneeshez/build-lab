@@ -1,0 +1,101 @@
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2xl);
+  padding: var(--space-2xl);
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--border-tile);
+  background: radial-gradient(520px 240px at 22% 0%, #4d3546 0%, #2a1d27 35%, #0c0a0c 80%);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xl);
+  min-width: 0;
+}
+
+.text {
+  min-width: 0;
+}
+
+.name {
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 400;
+}
+
+.role {
+  margin-top: var(--space-md);
+  color: var(--ink-secondary);
+  font-size: 15px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.chips > span {
+  white-space: nowrap;
+  font-size: 13px;
+  padding: 4px 12px;
+}
+
+.contacts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+
+.contacts li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.contacts li svg {
+  flex-shrink: 0;
+  color: var(--ink-muted);
+}
+
+.contacts a {
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.contacts a:hover {
+  color: var(--link);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+@media (max-width: 1200px) {
+  .card {
+    grid-template-columns: 1fr 1fr;
+  }
+  .actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .card {
+    grid-template-columns: 1fr;
+  }
+  .identity {
+    gap: var(--space-xl);
+  }
+}

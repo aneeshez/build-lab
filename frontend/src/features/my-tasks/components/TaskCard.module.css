@@ -1,0 +1,153 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-card);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-tile);
+  /* task-card-gradient: from the stage tint into the card base */
+  background: linear-gradient(180deg, var(--tint) 0%, var(--surface-card) 60%);
+  cursor: grab;
+}
+
+.card:active {
+  cursor: grabbing;
+}
+
+.late {
+  border-color: var(--danger-border);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+/* ID pill outlined in the stage colour */
+.id {
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--c);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* five 12 x 4 step bars */
+.steps {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.steps i {
+  width: 12px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(243, 237, 241, 0.1);
+}
+
+.steps i.filled {
+  background: var(--c);
+}
+
+.title {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+.desc {
+  margin-top: calc(-1 * var(--space-xs));
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-muted);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.returned {
+  display: flex;
+  gap: var(--space-sm);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--danger-action);
+}
+
+.returned svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.links {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  margin-top: calc(-1 * var(--space-xs));
+}
+
+.links button,
+.links a {
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.links button:hover,
+.links a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.links .danger:hover {
+  color: var(--danger-action);
+}
+
+.returnForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.returnForm textarea {
+  padding: 10px 14px;
+  border-radius: var(--radius-tile);
+  border: 1px solid var(--danger-action-border);
+  background: var(--surface-tile);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.row {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.row button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.titleLink {
+  color: var(--ink);
+}
+
+.titleLink:hover {
+  color: var(--link-hover);
+}
+
+.waiting {
+  font-size: 13px;
+  color: var(--status-review);
+}

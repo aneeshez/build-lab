@@ -1,0 +1,116 @@
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.4fr) 130px 90px 120px;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-card) var(--space-lg);
+  border-bottom: 1px solid var(--border-row);
+  color: var(--ink-nav);
+  text-decoration: none;
+}
+
+a.row:hover {
+  color: var(--ink-nav);
+  background: rgba(243, 237, 241, 0.02);
+}
+
+a.row:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--radius-tile);
+}
+
+.header {
+  border-bottom: 0;
+  border-radius: var(--radius-tile);
+  background: var(--surface-tile);
+  color: var(--ink-secondary);
+  font-size: 15px;
+}
+
+.task {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-muted);
+}
+
+.assignee {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.name {
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unassigned,
+.date {
+  font-size: 15px;
+  color: var(--ink-muted);
+}
+
+.date {
+  color: var(--ink-nav);
+  white-space: nowrap;
+}
+
+.empty {
+  padding: 40px var(--space-lg);
+  border: 1px dashed var(--border-panel);
+  border-radius: var(--radius-card);
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+/* Phones and narrow tablets: each task becomes a card */
+@media (max-width: 760px) {
+  .header {
+    display: none;
+  }
+  .list {
+    gap: var(--space-md);
+  }
+  .row {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'task task'
+      'status priority'
+      'assignee due';
+    gap: var(--space-md);
+    border: 1px solid var(--border-tile);
+    border-radius: var(--radius-card);
+    background: var(--surface-card);
+  }
+  .task { grid-area: task; }
+  .status { grid-area: status; }
+  .priority { grid-area: priority; justify-self: end; }
+  .assignee { grid-area: assignee; }
+  .due { grid-area: due; justify-self: end; }
+  .title {
+    white-space: normal;
+  }
+}

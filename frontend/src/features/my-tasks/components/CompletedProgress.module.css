@@ -1,0 +1,19 @@
+.pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-2xl) var(--space-sm) var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: var(--surface-panel);
+}
+
+.count {
+  font-size: 17px;
+  line-height: 22px;
+}
+
+.note {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-secondary);
+}

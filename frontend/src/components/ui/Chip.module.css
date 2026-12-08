@@ -1,0 +1,40 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-chip);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  background: var(--surface-chip);
+  color: var(--ink-secondary);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.accent {
+  color: var(--accent);
+}
+
+/* Task statuses */
+.todo        { color: var(--status-todo);      background: var(--status-todo-bg); }
+.in_progress { color: var(--status-progress);  background: var(--status-progress-bg); }
+.in_review   { color: var(--status-review);    background: var(--status-review-bg); }
+.completed   { color: var(--status-completed); background: var(--status-completed-bg); }
+.blocked     { color: var(--status-blocked);   background: var(--status-blocked-bg); }
+
+/* Priorities */
+.high   { color: var(--danger);  background: var(--danger-bg); }
+.medium { color: var(--warning); background: var(--warning-bg); }
+.low    { color: var(--success); background: var(--success-bg); }
+
+/* Status tones (due dates, badges) */
+.danger  { color: var(--danger);  background: var(--danger-bg); }
+.warning { color: var(--warning); background: var(--warning-bg); }
+.success { color: var(--success); background: var(--success-bg); }

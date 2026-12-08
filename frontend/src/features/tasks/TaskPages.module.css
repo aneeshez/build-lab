@@ -1,0 +1,126 @@
+/* Shared by the New task and Task details pages */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xl);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: 17px;
+}
+
+.formPanel {
+  max-width: 880px;
+}
+
+.muted {
+  color: var(--ink-secondary);
+}
+
+.error {
+  color: var(--danger);
+}
+
+.detailsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+  gap: var(--space-2xl);
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xl);
+  min-width: 0;
+}
+
+.task {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.taskTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* ID pill outlined in the status colour, like the task card */
+.idPill {
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--c);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.taskTitle {
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 400;
+}
+
+.description {
+  color: var(--ink-secondary);
+  white-space: pre-wrap;
+}
+
+.taskFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--border-row);
+}
+
+.taskFoot > span {
+  font-size: 13px;
+  padding: 4px 12px;
+}
+
+.taskButtons {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.taskButtons button {
+  font-size: 15px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-md) var(--space-lg);
+  margin: 0;
+  font-size: 15px;
+}
+
+.facts dt {
+  color: var(--ink-secondary);
+}
+
+.facts dd {
+  margin: 0;
+  text-align: right;
+}
+
+@media (max-width: 1100px) {
+  .detailsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .taskTitle {
+    font-size: 24px;
+    line-height: 28px;
+  }
+}

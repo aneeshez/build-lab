@@ -1,0 +1,19 @@
+# Installed packages and build output (each person runs npm install / pip install)
+node_modules/
+frontend/dist/
+backend/.venv/
+__pycache__/
+*.pyc
+
+# Local database: holds password hashes and login tokens.
+# Everyone builds their own: python manage.py migrate, then python manage.py seed_demo
+backend/db.sqlite3
+
+# Local settings and tool files
+.env
+!.env.example
+.claude/
+*.tmp
+
+# Each computer's own Django secret key
+backend/.secret_key

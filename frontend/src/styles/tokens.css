@@ -1,0 +1,120 @@
+/*
+ * Stagewise design tokens (dark theme only).
+ * Every colour, radius, spacing and size used by the components lives here,
+ * so the whole team (and the other groups) share one source of truth.
+ */
+:root {
+  /* ---------- Task status colours (text/dot on tint) ----------
+     Same five colours as the design's stage colours, mapped to the agreed statuses. */
+  --status-todo: #cfc3cb;
+  --status-todo-bg: #26212a;
+  --status-progress: #f0c58e;
+  --status-progress-bg: #2e2519;
+  --status-review: #b9a8f2;
+  --status-review-bg: #241f33;
+  --status-completed: #86d9a8;
+  --status-completed-bg: #1a2a21;
+  --status-blocked: #f39bb0;
+  --status-blocked-bg: #2f1c23;
+
+  /* ---------- Page and frame ---------- */
+  --bg-page: #151014;
+  --bg-glow: #3a2735;
+  --frame-top: #4a3c46;
+  --frame-mid: #3a2f37;
+  --frame-bottom: #2b2329;
+
+  /* ---------- Surfaces ---------- */
+  --surface-panel: #0c0a0c;
+  --surface-tile: #151115;
+  --surface-card: #141014;
+  --surface-raised: #1c171b;
+  --surface-chip: #241d22;
+
+  /* ---------- Borders ---------- */
+  --border-panel: #3a2e36;
+  --border-tile: #2b2329;
+  --border-row: #221b20;
+
+  /* ---------- Text ---------- */
+  --ink: #f3edf1;
+  --ink-secondary: #d8ced5;
+  --ink-muted: #b9adb6;
+  --ink-nav: #e3dbe0;
+
+  /* ---------- Brand and actions ---------- */
+  --accent: #e6a9d4;
+  --accent-button: #c88fb8;
+  --on-accent: #1b1218;
+  --link: #e6b3d8;
+  --link-hover: #f6d6ec;
+  --active-from: #8e6383;
+  --active-to: #4a3343;
+  --glow: #4d3546;
+  --glow-strong: #9a6a8c;
+
+  /* ---------- Status ---------- */
+  --success: #86d9a8;
+  --success-bg: #1d2b22;
+  --warning: #f0c58e;
+  --warning-bg: #2e2519;
+  --danger: #f6a8b9;
+  --danger-bg: #3a1f28;
+  --danger-border: #6a3a4a;
+  --danger-action: #f2a1b0;
+  --danger-action-border: #6e4050;
+
+  /* ---------- Avatars ---------- */
+  --avatar-1: #6b4a7a;
+  --avatar-2: #3f5d66;
+  --avatar-3: #7a4558;
+  --avatar-4: #4a4f7a;
+  --avatar-5: #6e5a44;
+  --avatar-6: #4a6650;
+
+  /* ---------- Gradients (copy exactly) ---------- */
+  --gradient-page: radial-gradient(1200px 700px at 50% 30%, #3a2735 0%, #1a1318 60%, #120d11 100%);
+  --gradient-frame: linear-gradient(160deg, #4a3c46 0%, #3a2f37 45%, #2b2329 100%);
+  --gradient-active: linear-gradient(90deg, #8e6383, #4a3343);
+  --gradient-nav-active: linear-gradient(90deg, #9b6f8f 0%, #5a3f53 60%, #241a21 100%);
+  --gradient-card-glow: radial-gradient(220px 120px at 90% 0%, #4d3546 0%, #0c0a0c 75%);
+  --gradient-cta: radial-gradient(520px 340px at 50% 100%, #9a6a8c 0%, #3b2836 45%, #0c0a0c 85%);
+  --task-card-gradient: linear-gradient(180deg, #2e2519 0%, #141014 60%);
+
+  /* ---------- Corner radius ---------- */
+  --radius-chip: 10px;
+  --radius-tile: 14px;
+  --radius-card: 16px;
+  --radius-card-lg: 18px;
+  --radius-panel: 20px;
+  --radius-panel-lg: 22px;
+  --radius-frame: 28px;
+  --radius-pill: 9999px;
+
+  /* ---------- Spacing ---------- */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-card: 14px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
+
+  /* ---------- Control heights ---------- */
+  --size-control-lg: 52px;
+  --size-control: 48px;
+  --size-control-md: 40px;
+  --size-control-sm: 34px;
+
+  /* ---------- Layout ---------- */
+  --size-sidebar: 250px;
+  --size-content: 1376px;
+
+  /* ---------- Other ---------- */
+  --focus-ring: 2px solid #e6a9d4;
+  --shadow-point: 0 0 0 5px rgba(230, 169, 212, 0.25);
+
+  /* ---------- Typography ---------- */
+  --font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}

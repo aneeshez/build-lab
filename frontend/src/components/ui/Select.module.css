@@ -1,0 +1,63 @@
+.wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.wrap select {
+  appearance: none;
+  height: 100%;
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-panel);
+  color: var(--ink);
+  cursor: pointer;
+  color-scheme: dark;
+}
+
+.wrap select:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.wrap svg {
+  position: absolute;
+  right: 18px;
+  pointer-events: none;
+  color: var(--ink-muted);
+}
+
+/* 48px: top bar */
+.lg {
+  height: var(--size-control);
+}
+.lg select {
+  padding: 0 46px 0 22px;
+  font-size: 15px;
+}
+
+/* 40px: inside cards and forms */
+.md {
+  height: var(--size-control-md);
+}
+.md select {
+  padding: 0 40px 0 16px;
+  font-size: 14px;
+  background: var(--surface-tile);
+  border: 1px solid var(--border-tile);
+}
+.md svg {
+  right: 14px;
+}
+
+.block {
+  display: flex;
+  width: 100%;
+}
+
+.wrap select:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

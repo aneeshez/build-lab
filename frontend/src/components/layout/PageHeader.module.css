@@ -1,0 +1,11 @@
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  flex-wrap: wrap;
+}
+
+.subtitle {
+  margin-top: var(--space-sm);
+}

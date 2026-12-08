@@ -1,0 +1,19 @@
+.panel {
+  padding: var(--space-xl);
+  border-radius: var(--radius-panel);
+  background: var(--surface-panel);
+  border: 1px solid var(--border-tile);
+  min-width: 0;
+}
+
+.glow {
+  background: var(--gradient-card-glow);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xl);
+}

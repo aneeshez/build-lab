@@ -1,0 +1,27 @@
+.iconButton {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  flex-shrink: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-panel);
+  color: var(--ink);
+}
+
+.iconButton:hover {
+  background: var(--surface-raised);
+}
+
+.dot {
+  position: absolute;
+  top: 11px;
+  right: 12px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface-panel);
+}

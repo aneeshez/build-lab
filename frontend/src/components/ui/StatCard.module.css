@@ -1,0 +1,53 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-xl);
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--border-tile);
+  /* gradient-card-glow, with the tint swapped per tone */
+  background: radial-gradient(220px 120px at 90% 0%, var(--tint) 0%, var(--surface-panel) 75%);
+}
+
+.plum  { --tint: var(--glow);     --icon-bg: #3a2a37;            --icon: var(--accent); }
+.violet { --tint: #2a2540;         --icon-bg: var(--status-review-bg); --icon: var(--status-review); }
+.green { --tint: #1f3527;         --icon-bg: var(--success-bg);  --icon: var(--success); }
+.amber { --tint: #3a2e1c;         --icon-bg: var(--warning-bg);  --icon: var(--warning); }
+.rose  { --tint: #40222d;         --icon-bg: var(--danger-bg);   --icon: var(--danger); }
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.top > span:last-child:not(.icon) {
+  font-size: 13px;
+  padding: 4px 12px;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--icon-bg);
+  color: var(--icon);
+}
+
+.label {
+  margin-top: var(--space-xl);
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ink-secondary);
+}
+
+.value {
+  margin-top: 2px;
+  font-size: 34px;
+  line-height: 37px;
+  font-weight: 600;
+}
