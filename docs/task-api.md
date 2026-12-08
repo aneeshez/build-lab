@@ -204,3 +204,39 @@ Only `projectId` and `title` are required. `status` defaults to `todo`.
 2. Is the user list (`/api/users/`) shared with the other group, or do they keep their own users?
 3. Should tasks link to anything outside this module (for example, a project from another group's app)?
 4. Do we need paging on `GET /api/tasks/` (one project has under 200 tasks today)?
+
+## 10. Assignment and Review endpoints
+
+### Assign task
+POST /api/tasks/{id}/assign/
+
+Request:
+{
+  "studentId": "ananya",
+  "note": "Assigned to Ananya"
+}
+
+### Submit task
+POST /api/tasks/{id}/submit/
+
+Request:
+{
+  "note": "Task completed",
+  "link": "https://example.com"
+}
+
+### Review task
+POST /api/tasks/{id}/review/
+
+Request:
+{
+  "decision": "approved",
+  "feedback": "Good work"
+}
+
+Decision can be "approved" or "returned".
+
+### List submissions
+GET /api/tasks/{id}/submissions/
+
+Returns all submissions for the task.
