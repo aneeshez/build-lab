@@ -13,13 +13,16 @@ from django.utils.text import slugify
 from rest_framework import status as http
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.exceptions import PermissionDenied
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.validators import URLValidator
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
-from .convert import event_json, projects_json, sprint_json, task_json, user_json
-from .models import Priority, Project, Role, Sprint, Status, Task, TaskEvent, User
-from .workflow import is_admin, is_mentor_of, status_change_error, visible_projects, visible_sprints, visible_tasks
+from .convert import event_json, projects_json, sprint_json, submission_json, task_json, user_json
+from .models import Priority, Project, Review, Role, Sprint, Status, Task, TaskEvent, Team, User
+from .records import record_assignment, record_review, record_submission
+from .workflow import check_transition, is_admin, is_mentor_of, visible_projects, visible_sprints, visible_tasks
 
 TAGS = ['Frontend', 'Backend', 'Database', 'Docs', 'DevOps', 'Testing']
 
@@ -88,7 +91,7 @@ def users(request):
         errors['password'] = 'Use at least 8 characters.'
     team = None
     if role == Role.STUDENT and d.get('teamId'):
-        team = Project.objects.filter(pk=d['teamId']).first()
+        team = Team.objects.filter(pk=d['teamId']).first()
         if not team:
             errors['teamId'] = 'That project does not exist.'
     if errors:
@@ -117,9 +120,9 @@ def user_detail(request, username):
         if user.role != Role.STUDENT:
             user.team = None
         if user.role != Role.MENTOR:
-            Project.objects.filter(mentor=user).update(mentor=None)  # their teams need a new mentor
+            Team.objects.filter(mentor=user).update(mentor=None)  # their teams need a new mentor
     if 'teamId' in d:
-        user.team = Project.objects.filter(pk=d['teamId']).first() if d['teamId'] else None
+        user.team = Team.objects.filter(pk=d['teamId']).first() if d['teamId'] else None
     if 'title' in d:
         user.title = d['title'] or ''
     user.save()
@@ -134,9 +137,9 @@ PROJECT_COLORS = ['var(--accent)', 'var(--status-completed)', 'var(--status-revi
 @api_view(['GET', 'POST'])
 def projects(request):
     if request.method == 'GET':
-        qs = visible_projects(request.user).select_related('mentor')
+        qs = visible_projects(request.user).select_related('team__mentor')
         if request.query_params.get('mentor'):
-            qs = qs.filter(mentor__username=request.query_params['mentor'])
+            qs = qs.filter(team__mentor__username=request.query_params['mentor'])
         return Response(projects_json(qs))
 
     # POST: an admin creates a project (one team). The short id is made from the name.
@@ -167,16 +170,16 @@ def projects(request):
 
     base = slugify(team_name or name)[:40] or 'project'
     pid, n = base, 2
-    while Project.objects.filter(pk=pid).exists():
+    while Project.objects.filter(pk=pid).exists() or Team.objects.filter(pk=pid).exists():
         pid, n = f'{base}-{n}', n + 1
-    project = Project.objects.create(id=pid, name=name, team_name=team_name, mentor=mentor,
-                                     description=(d.get('description') or '').strip(), color=color)
+    team = Team.objects.create(id=pid, name=team_name, mentor=mentor)
+    project = Project.objects.create(id=pid, name=name, team=team, description=(d.get('description') or '').strip(), color=color)
     return Response(projects_json([project])[0], status=http.HTTP_201_CREATED)
 
 
 @api_view(['GET', 'PATCH'])
 def project_detail(request, pk):
-    project = get_object_or_404(visible_projects(request.user), pk=pk)
+    project = get_object_or_404(visible_projects(request.user).select_related('team__mentor'), pk=pk)
     if request.method == 'PATCH':
         d = request.data
         if 'mentorId' in d:
@@ -185,7 +188,8 @@ def project_detail(request, pk):
             mentor = User.objects.filter(username=d['mentorId'], role=Role.MENTOR).first() if d['mentorId'] else None
             if d['mentorId'] and not mentor:
                 return bad_request({'mentorId': 'Pick a mentor.'})
-            project.mentor = mentor
+            project.team.mentor = mentor
+            project.team.save()
         if 'description' in d:
             if not is_mentor_of(request.user, project):
                 raise PermissionDenied("Only the project's mentor can edit it.")
@@ -305,7 +309,7 @@ def _apply_task_changes(task, d, user, creating=False):
         task.sprint = sprint
     if 'assigneeId' in d:
         old = task.assignee
-        new = User.objects.filter(username=d['assigneeId'], role=Role.STUDENT, team=task.project).first() if d['assigneeId'] else None
+        new = User.objects.filter(username=d['assigneeId'], role=Role.STUDENT, team_id=task.project.team_id).first() if d['assigneeId'] else None
         if d['assigneeId'] and not new:
             errors['assigneeId'] = 'Pick a student from this team.'
         elif old != new:
@@ -315,11 +319,8 @@ def _apply_task_changes(task, d, user, creating=False):
     new_status = d.get('status', task.status)
     old_status = Status.TODO if creating else task.status
     if not creating:
-        problem = status_change_error(user, task, new_status)
-        if problem:
-            raise PermissionDenied(problem)
-        if task.status == Status.IN_REVIEW and new_status == Status.IN_PROGRESS and not note:
-            errors['note'] = 'Write feedback for the student: what needs fixing?'
+        # Who may make this move, and what it needs (feedback, a reason): workflow.py decides.
+        check_transition(user, task, new_status, feedback=note, reason=(d.get('blockedReason') or note or ''))
     elif new_status not in Status.values:
         errors['status'] = 'Pick a status.'
     if new_status == Status.BLOCKED:
@@ -373,8 +374,7 @@ def tasks(request):
         return bad_request(errors)
     task.save()
     TaskEvent.objects.create(task=task, by=request.user, type=TaskEvent.Type.CREATED, to_value=task.status)
-    for e in events:
-        TaskEvent.objects.create(task=task, by=request.user, **e)
+    _save_events(task, events, request.user)
     return Response(task_json(task), status=http.HTTP_201_CREATED)
 
 
@@ -394,9 +394,102 @@ def task_detail(request, pk):
     if errors:
         return bad_request(errors)
     task.save()
-    for e in events:
-        TaskEvent.objects.create(task=task, by=request.user, **e)
+    _save_events(task, events, request.user)
     return Response(task_json(task))
+
+
+def _save_events(task, events, user):
+    """Save history lines, plus the matching assignment, submission and review records."""
+    for e in events:
+        TaskEvent.objects.create(task=task, by=user, **e)
+        if e['type'] == TaskEvent.Type.ASSIGNED:
+            record_assignment(task, task.assignee, user)
+        elif e['type'] == TaskEvent.Type.STATUS and e['to_value'] == Status.IN_REVIEW:
+            record_submission(task, user, note=e.get('note', ''))
+        elif e['type'] == TaskEvent.Type.STATUS and e['from_value'] == Status.IN_REVIEW:
+            decision = Review.Decision.APPROVED if e['to_value'] == Status.COMPLETED else Review.Decision.RETURNED
+            record_review(task, user, decision, feedback=e.get('note', ''))
+
+
+def _task_for(request, pk):
+    # 404 (not 403) for tasks the user can't see, so ids don't leak.
+    return get_object_or_404(visible_tasks(request.user).select_related('project__team', 'assignee'), pk=pk)
+
+
+@api_view(['POST'])
+def task_assign(request, pk):
+    """Mentor gives the task to a student of the team, or unassigns it (studentId null)."""
+    task = _task_for(request, pk)
+    if not is_mentor_of(request.user, task.project):
+        raise PermissionDenied("Only the project's mentor can assign tasks.")
+    sid = request.data.get('studentId')
+    student = None
+    if sid:
+        student = User.objects.filter(username=sid, role=Role.STUDENT, team_id=task.project.team_id).first()
+        if not student:
+            return bad_request({'studentId': 'Pick a student from this team.'})
+    if student != task.assignee:
+        old = task.assignee
+        task.assignee = student
+        task.save()
+        TaskEvent.objects.create(task=task, by=request.user, type=TaskEvent.Type.ASSIGNED,
+                                 from_value=old.username if old else '', to_value=student.username if student else '')
+        record_assignment(task, student, request.user, note=(request.data.get('note') or '').strip())
+    return Response(task_json(task))
+
+
+@api_view(['POST'])
+def task_submit(request, pk):
+    """The assigned student sends the task for review, with an optional note and link."""
+    task = _task_for(request, pk)
+    if task.assignee_id != request.user.pk:
+        raise PermissionDenied('Only the student this task is assigned to can submit it.')
+    note = (request.data.get('note') or '').strip()
+    link = (request.data.get('link') or '').strip()
+    if link:
+        try:
+            URLValidator()(link)
+        except DjangoValidationError:
+            return bad_request({'link': 'Use a full web address, starting with https://'})
+    check_transition(request.user, task, Status.IN_REVIEW)
+    old = task.status
+    task.status = Status.IN_REVIEW
+    task.submitted_at = timezone.now()
+    task.blocked_reason = ''
+    task.save()
+    TaskEvent.objects.create(task=task, by=request.user, type=TaskEvent.Type.STATUS, from_value=old, to_value=Status.IN_REVIEW, note=note)
+    submission = record_submission(task, request.user, note=note, link=link)
+    return Response({'submission': submission_json(submission), 'task': task_json(task)}, status=http.HTTP_201_CREATED)
+
+
+@api_view(['POST'])
+def task_review(request, pk):
+    """The mentor approves the submitted work, or returns it with feedback."""
+    task = _task_for(request, pk)
+    if not is_mentor_of(request.user, task.project):
+        raise PermissionDenied("Only the project's mentor can review this task.")
+    decision = request.data.get('decision')
+    if decision not in Review.Decision.values:
+        return bad_request({'decision': 'Choose approved or returned.'})
+    if task.status != Status.IN_REVIEW:
+        return bad_request({'status': f"This task isn't waiting for review (it is {Status(task.status).label})."})
+    feedback = (request.data.get('feedback') or '').strip()
+    new_status = Status.COMPLETED if decision == Review.Decision.APPROVED else Status.IN_PROGRESS
+    check_transition(request.user, task, new_status, feedback=feedback)
+    task.status = new_status
+    task.save()
+    TaskEvent.objects.create(task=task, by=request.user, type=TaskEvent.Type.STATUS, from_value=Status.IN_REVIEW, to_value=new_status, note=feedback)
+    review = record_review(task, request.user, decision, feedback)
+    data = submission_json(review.submission)
+    return Response({'review': {**data['review'], 'attempt': data['attempt']}, 'task': task_json(task)}, status=http.HTTP_201_CREATED)
+
+
+@api_view(['GET'])
+def task_submissions(request, pk):
+    """Every submission of the task, oldest first, each with its review (mentor, assigned student, admin)."""
+    task = _task_for(request, pk)
+    subs = task.submissions.select_related('student', 'review__reviewer')
+    return Response([submission_json(s) for s in subs])
 
 
 # ---------------------------------------------------------------- overview and member details
@@ -405,8 +498,8 @@ def task_detail(request, pk):
 def overview(request):
     if not is_admin(request.user):
         raise PermissionDenied('Only an admin can see the overview.')
-    projects = Project.objects.select_related('mentor')
-    mentors = {p.pk: p.mentor for p in projects}
+    projects = Project.objects.select_related('team__mentor')
+    mentors = {p.pk: p.team.mentor for p in projects}
     data = projects_json(projects)
     for p in data:
         m = mentors[p['id']]
@@ -424,7 +517,8 @@ def overview(request):
 @api_view(['GET'])
 def member_detail(request, username):
     student = get_object_or_404(User, username=username, role=Role.STUDENT)
-    if not (is_admin(request.user) or (student.team and is_mentor_of(request.user, student.team))):
+    project = getattr(student.team, 'project', None) if student.team else None
+    if not (is_admin(request.user) or (project and is_mentor_of(request.user, project))):
         raise PermissionDenied("Only the student's mentor or an admin can see this.")
     their_tasks = list(Task.objects.filter(assignee=student).prefetch_related('events'))
     counts = {s: sum(t.status == s for t in their_tasks) for s in Status.values}
@@ -435,7 +529,6 @@ def member_detail(request, username):
             done_days.append((finished - t.created_at).days)
     returns = TaskEvent.objects.filter(task__assignee=student, from_value=Status.IN_REVIEW, to_value=Status.IN_PROGRESS).count()
     recent = TaskEvent.objects.filter(task__assignee=student).select_related('task', 'by').order_by('-at')[:8]
-    project = student.team
     return Response({
         'member': {
             'id': student.username,
@@ -443,7 +536,7 @@ def member_detail(request, username):
             'name': student.name,
             'role': f'Team member, {student.title.lower()}' if student.title else 'Team member',
             'team': f'{project.name} team' if project else 'No team',
-            'mentor': project.mentor.name if project and project.mentor else 'Not assigned',
+            'mentor': project.team.mentor.name if project and project.team.mentor else 'Not assigned',
             'rollNo': student.roll_no or '—',
             'email': student.email,
             'phone': student.phone or '—',

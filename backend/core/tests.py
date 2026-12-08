@@ -124,7 +124,7 @@ class BuildLabAPITest(APITestCase):
 
     def test_mentor_returns_with_feedback_then_student_resubmits_and_mentor_approves(self):
         self.as_user('rahul')
-        self.assertIn('note', self.patch('T-106', {'status': 'in_progress'}).data)  # feedback is required
+        self.assertIn('feedback', self.patch('T-106', {'status': 'in_progress'}).data)  # feedback is required
         r = self.patch('T-106', {'status': 'in_progress', 'note': 'Add the Reports link for staff.'})
         self.assertEqual(r.data['history'][-1]['note'], 'Add the Reports link for staff.')
 
@@ -151,6 +151,73 @@ class BuildLabAPITest(APITestCase):
         first = self.new_task().data['id']
         self.client.delete(f'/api/tasks/{first}/')
         self.assertNotEqual(self.new_task().data['id'], first)
+
+    # ---------------------------------------------------------------- Day 6: assign, submit, review
+
+    def post(self, path, body):
+        return self.client.post(path, body, format='json')
+
+    def test_assign_endpoint(self):
+        self.as_user('rahul')
+        r = self.post('/api/tasks/T-110/assign/', {'studentId': 'karthik', 'note': 'Karthik knows the export code'})
+        self.assertEqual(r.data['assigneeId'], 'karthik')
+        task = Task.objects.get(pk='T-110')
+        self.assertEqual((task.assignments.last().student.username, task.assignments.last().note), ('karthik', 'Karthik knows the export code'))
+        self.assertIn('studentId', self.post('/api/tasks/T-110/assign/', {'studentId': 'aditya.lib'}).data)  # other team
+        self.assertIsNone(self.post('/api/tasks/T-110/assign/', {'studentId': None}).data['assigneeId'])  # unassign
+        for who in ('ananya', 'meera'):
+            self.as_user(who)
+            self.assertEqual(self.post('/api/tasks/T-112/assign/', {'studentId': 'sneha'}).status_code, 403)
+
+    def test_submit_endpoint_counts_attempts(self):
+        self.as_user('ananya')
+        r = self.post('/api/tasks/T-108/submit/', {'note': 'Menu fixed for tablets', 'link': 'https://github.com/x/pull/7'})
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual((r.data['task']['status'], r.data['submission']['attempt']), ('in_review', 2))  # T-108 was returned once
+        self.assertEqual(r.data['submission']['link'], 'https://github.com/x/pull/7')
+        self.assertIn('link', self.post('/api/tasks/T-103/submit/', {'link': 'not a link'}).data)
+        self.assertEqual(self.post('/api/tasks/T-110/submit/', {}).status_code, 403)  # To do: start it first
+        self.as_user('karthik')
+        self.assertEqual(self.post('/api/tasks/T-103/submit/', {}).status_code, 404)  # not his task
+
+    def test_review_endpoint_approve_and_return(self):
+        self.as_user('rahul')
+        self.assertIn('decision', self.post('/api/tasks/T-106/review/', {'decision': 'maybe'}).data)
+        self.assertIn('feedback', self.post('/api/tasks/T-106/review/', {'decision': 'returned'}).data)
+        r = self.post('/api/tasks/T-106/review/', {'decision': 'returned', 'feedback': 'Add the Reports link.'})
+        self.assertEqual((r.status_code, r.data['task']['status'], r.data['review']['decision']), (201, 'in_progress', 'returned'))
+        self.assertIn('status', self.post('/api/tasks/T-106/review/', {'decision': 'approved'}).data)  # not in review now
+        r = self.post('/api/tasks/T-113/review/', {'decision': 'approved'})
+        self.assertEqual(r.data['task']['status'], 'completed')
+        self.as_user('ananya')
+        self.assertEqual(self.post('/api/tasks/T-104/review/', {'decision': 'approved'}).status_code, 403)
+
+    def test_submissions_history(self):
+        self.as_user('ananya')
+        self.post('/api/tasks/T-108/submit/', {'note': 'Fixed'})
+        subs = self.client.get('/api/tasks/T-108/submissions/').data
+        self.assertEqual([s['attempt'] for s in subs], [1, 2])
+        self.assertEqual(subs[0]['review']['decision'], 'returned')
+        self.assertIsNone(subs[1]['review'])
+        self.as_user('karthik')
+        self.assertEqual(self.client.get('/api/tasks/T-108/submissions/').status_code, 404)
+
+    def test_patch_also_writes_submission_and_review(self):
+        self.as_user('ananya')
+        self.patch('T-103', {'status': 'in_review'})
+        self.as_user('rahul')
+        self.patch('T-103', {'status': 'completed'})
+        sub = Task.objects.get(pk='T-103').submissions.get()
+        self.assertEqual((sub.student.username, sub.review.decision, sub.review.reviewer.username), ('ananya', 'approved', 'rahul'))
+
+    def test_teams(self):
+        self.as_user('rahul')
+        p = self.client.get('/api/projects/attendance/').data
+        self.assertEqual((p['teamName'], p['mentorId'], p['members']), ('Attendance app', 'rahul', 4))
+        self.as_user('meera')
+        self.client.patch('/api/projects/lab/', {'mentorId': 'rahul'}, format='json')
+        self.as_user('rahul')
+        self.assertEqual(sorted(p['id'] for p in self.client.get('/api/projects/').data), ['attendance', 'lab'])
 
     # ---------------------------------------------------------------- sprints
 
