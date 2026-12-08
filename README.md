@@ -6,7 +6,7 @@ React frontend + Django backend. Admins, mentors and students log in and work on
 Build-lab/
   backend/    Django + Django REST Framework, SQLite database      http://127.0.0.1:8000
   frontend/   React + Vite (Stagewise design)                       http://localhost:5173
-  docs/       task-api.md: every API endpoint and role rule
+  docs/       task-api.md (API), data-model.md (tables and relationships), day6-plan.md
 ```
 
 ## Run it (two terminals)
@@ -33,6 +33,9 @@ npm run dev
 ```
 
 Open http://localhost:5173 and log in. Vite forwards `/api` to Django, so both must be running.
+
+**Database:** SQLite by default; set `POSTGRES_DB` (and user/password) to use PostgreSQL.
+See [docs/data-model.md](docs/data-model.md).
 
 ## Demo accounts
 
