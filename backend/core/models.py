@@ -1,10 +1,13 @@
 """
-Build Lab data model.
+Build Lab data model (diagram and tables: docs/data-model.md).
 
-    User ──< Project (mentor)          a mentor looks after projects; the admin assigns them
-    User >── Project (team)            a student belongs to one project team
-    Project ──< Sprint ──< Task        tasks belong to a project and, optionally, a sprint
-    Task ──< TaskEvent                 every change is recorded (status, assignment, edits)
+    Team 1 ── 1 Project                 a team works on one project (same id, e.g. "attendance")
+    Team * ── 1 User (mentor)           each team has one mentor; the admin assigns them
+    User (student) * ── 1 Team          a student belongs to one team
+    Project ──< Sprint, Project ──< Task, Task >── Sprint (optional)
+    Task ──< TaskAssignment             every (re)assignment; the newest is the current one
+    Task ──< TaskSubmission ── Review   each time a student submits, and the mentor's decision on it
+    Task ──< TaskEvent                  the activity log shown on the task page
 
 Tasks and sprints use readable codes as their primary key ("T-108", "S-04"),
 so the same id appears in the URL, the API and the screen.
@@ -44,8 +47,8 @@ class BuildLabUserManager(UserManager):
 class User(AbstractUser):
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.STUDENT)
     title = models.CharField(max_length=60, blank=True, help_text='e.g. Frontend, Backend, Project coordinator')
-    team = models.ForeignKey('Project', null=True, blank=True, on_delete=models.SET_NULL, related_name='students',
-                             help_text='Students only: the project team they belong to')
+    team = models.ForeignKey('Team', null=True, blank=True, on_delete=models.SET_NULL, related_name='students',
+                             help_text='Students only: the team they belong to')
     avatar_color = models.PositiveSmallIntegerField(default=1, help_text='1-6, the avatar colours in the design')
     roll_no = models.CharField(max_length=20, blank=True)
     phone = models.CharField(max_length=20, blank=True)
@@ -65,12 +68,25 @@ class User(AbstractUser):
         return f'{self.name} ({self.role})'
 
 
+class Team(models.Model):
+    """A group of students with one mentor. Each team works on one project, with the same id."""
+
+    id = models.SlugField(primary_key=True, help_text='Same as the project id, e.g. "attendance"')
+    name = models.CharField(max_length=60)
+    mentor = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name='mentored_teams',
+                               limit_choices_to={'role': Role.MENTOR})
+
+    class Meta:
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+
 class Project(models.Model):
     id = models.SlugField(primary_key=True, help_text='Short id used in URLs, e.g. "attendance"')
     name = models.CharField(max_length=120)
-    team_name = models.CharField(max_length=60)
-    mentor = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name='mentored_projects',
-                               limit_choices_to={'role': Role.MENTOR})
+    team = models.OneToOneField(Team, on_delete=models.PROTECT, related_name='project')
     description = models.TextField(blank=True)
     color = models.CharField(max_length=40, default='var(--accent)', help_text='Bar colour on the Overview page')
 
@@ -134,6 +150,49 @@ class Task(models.Model):
 
     def __str__(self):
         return f'{self.id} {self.title}'
+
+
+class TaskAssignment(models.Model):
+    """Who a task was given to, by whom and when. The newest row is the current assignment (also kept on Task.assignee)."""
+
+    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name='assignments')
+    student = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name='assignments',
+                                help_text='Empty = the task was unassigned')
+    assigned_by = models.ForeignKey(User, null=True, on_delete=models.SET_NULL, related_name='+')
+    assigned_at = models.DateTimeField(default=timezone.now)
+    note = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ['assigned_at', 'id']
+
+
+class TaskSubmission(models.Model):
+    """One time a student sent the task for review. Attempts count up: 1, 2, …"""
+
+    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name='submissions')
+    student = models.ForeignKey(User, null=True, on_delete=models.SET_NULL, related_name='submissions')
+    attempt = models.PositiveSmallIntegerField()
+    note = models.TextField(blank=True)
+    link = models.URLField(blank=True, help_text='Optional: pull request, demo or document')
+    submitted_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['attempt']
+        constraints = [models.UniqueConstraint(fields=['task', 'attempt'], name='one_attempt_number_per_task')]
+
+
+class Review(models.Model):
+    """The mentor's decision on one submission: approved, or returned with feedback."""
+
+    class Decision(models.TextChoices):
+        APPROVED = 'approved', 'Approved'
+        RETURNED = 'returned', 'Returned'
+
+    submission = models.OneToOneField(TaskSubmission, on_delete=models.CASCADE, related_name='review')
+    reviewer = models.ForeignKey(User, null=True, on_delete=models.SET_NULL, related_name='reviews')
+    decision = models.CharField(max_length=10, choices=Decision.choices)
+    feedback = models.TextField(blank=True)
+    reviewed_at = models.DateTimeField(default=timezone.now)
 
 
 class TaskEvent(models.Model):

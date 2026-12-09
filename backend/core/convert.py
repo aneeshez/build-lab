@@ -82,13 +82,13 @@ def projects_json(projects):
         TaskEvent.objects.filter(task__project_id__in=ids, type=TaskEvent.Type.STATUS, from_value=Status.IN_REVIEW, to_value=Status.IN_PROGRESS)
         .values_list('task__project_id', flat=True)
     )
-    members = dict(User.objects.filter(team_id__in=ids).values_list('team_id').annotate(n=Count('id')))
+    members = dict(User.objects.filter(team__project__in=ids).values_list('team_id').annotate(n=Count('id')))
     return [
         {
             'id': p.pk,
             'name': p.name,
-            'teamName': p.team_name,
-            'mentorId': p.mentor.username if p.mentor else None,
+            'teamName': p.team.name,
+            'mentorId': p.team.mentor.username if p.team.mentor else None,
             'members': members.get(p.pk, 0),
             'sentBack': sent_back.get(p.pk, 0),
             'color': p.color,
@@ -98,3 +98,22 @@ def projects_json(projects):
         for p in projects
     ]
 
+
+
+def submission_json(s):
+    """One submission for review, with the mentor's decision if there is one."""
+    review = getattr(s, 'review', None)
+    return {
+        'id': s.pk,
+        'attempt': s.attempt,
+        'studentId': s.student.username if s.student else None,
+        'note': s.note,
+        'link': s.link,
+        'submittedAt': s.submitted_at.isoformat(),
+        'review': {
+            'decision': review.decision,
+            'feedback': review.feedback,
+            'reviewerName': review.reviewer.name if review.reviewer else 'Someone',
+            'reviewedAt': review.reviewed_at.isoformat(),
+        } if review else None,
+    }

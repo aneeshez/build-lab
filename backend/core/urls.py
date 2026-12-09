@@ -15,6 +15,10 @@ urlpatterns = [
     path('sprints/<str:pk>/', views.sprint_detail),
     path('tasks/', views.tasks),
     path('tasks/<str:pk>/', views.task_detail),
+    path('tasks/<str:pk>/assign/', views.task_assign),
+    path('tasks/<str:pk>/submit/', views.task_submit),
+    path('tasks/<str:pk>/review/', views.task_review),
+    path('tasks/<str:pk>/submissions/', views.task_submissions),
     path('overview/', views.overview),
     path('members/<str:username>/', views.member_detail),
 ]

@@ -13,7 +13,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
-from core.models import Project, Role, Sprint, Status, Task, TaskEvent, User
+from core.models import Project, Review, Role, Sprint, Status, Task, TaskAssignment, TaskEvent, TaskSubmission, Team, User
 
 FLOW = [Status.TODO, Status.IN_PROGRESS, Status.IN_REVIEW, Status.COMPLETED]
 
@@ -119,6 +119,7 @@ class Command(BaseCommand):
             Sprint.objects.all().delete()
             User.objects.filter(is_superuser=False).delete()
             Project.objects.all().delete()
+            Team.objects.all().delete()
         elif Project.objects.exists():
             self.stdout.write(self.style.WARNING('Demo data is already there. Run with --reset to start again.'))
             return
@@ -131,11 +132,12 @@ class Command(BaseCommand):
         projects = {}
         for pid, name, team, (m_user, m_name, m_color), color, desc, _, _ in PROJECTS:
             mentor = self.user(m_user, m_name, Role.MENTOR, 'Mentor', m_color)
-            projects[pid] = Project.objects.create(id=pid, name=name, team_name=team, mentor=mentor, color=color, description=desc)
+            team_row = Team.objects.create(id=pid, name=team, mentor=mentor)
+            projects[pid] = Project.objects.create(id=pid, name=name, team=team_row, color=color, description=desc)
 
         students = {}
         for username, name, title, color, roll, phone in ATTENDANCE_STUDENTS:
-            students[username] = self.user(username, name, Role.STUDENT, title, color, team=projects['attendance'], roll_no=roll, phone=phone)
+            students[username] = self.user(username, name, Role.STUDENT, title, color, team=projects['attendance'].team, roll_no=roll, phone=phone)
         names = iter(OTHER_NAMES)
         others = {}
         for team, n in OTHER_TEAMS:
@@ -143,7 +145,7 @@ class Command(BaseCommand):
                 full = next(names)
                 username = full.split()[0].lower() + '.' + team[:3]
                 others.setdefault(team, []).append(
-                    self.user(username, full, Role.STUDENT, 'Frontend' if i % 2 else 'Backend', (i % 6) + 1, team=projects[team]))
+                    self.user(username, full, Role.STUDENT, 'Frontend' if i % 2 else 'Backend', (i % 6) + 1, team=projects[team].team))
 
         if no_tasks:
             self.stdout.write(self.style.SUCCESS(
@@ -156,7 +158,7 @@ class Command(BaseCommand):
             sprints[code] = Sprint.objects.create(id=code, project=projects['attendance'], name=name, goal=goal,
                                                   start_date=self.day(start), end_date=self.day(end), status=state)
 
-        mentor = projects['attendance'].mentor
+        mentor = projects['attendance'].team.mentor
         for tid, title, who, status, priority, due, tag, extra in ATTENDANCE_TASKS:
             sprint = sprints['S-03'] if due < -9 else sprints['S-05'] if status == 'todo' and due > 5 else sprints['S-04']
             self.task(tid, projects['attendance'], sprint, title, students[who], status, priority, due, tag, mentor,
@@ -175,7 +177,7 @@ class Command(BaseCommand):
                     due = -20 + 2 * i if status == Status.COMPLETED else 1 + 3 * i if status == Status.TODO else -2 + 2 * i
                     returned = 'Please address the review comments.' if returns_left and status in (Status.COMPLETED, Status.IN_REVIEW) else None
                     returns_left -= bool(returned)
-                    self.task(None, project, None, title, next(team), status, 'medium' if i % 3 else 'high', due, tag, project.mentor,
+                    self.task(None, project, None, title, next(team), status, 'medium' if i % 3 else 'high', due, tag, project.team.mentor,
                               returned=returned, blocked='Waiting for access to the college server.' if status == Status.BLOCKED else None)
 
         self.stdout.write(self.style.SUCCESS(
@@ -228,8 +230,19 @@ class Command(BaseCommand):
             if status == Status.COMPLETED else self.now - timedelta(hours=2)
         end = max(end, created + timedelta(hours=len(events)))
         gap = (end - created) / len(events)
+        submission = None
         for i, e in enumerate(events):
-            TaskEvent.objects.create(task=task, at=created + gap * i, **e)
+            at = created + gap * i
+            TaskEvent.objects.create(task=task, at=at, **e)
+            # The Day 6 records that go with each history line.
+            if e['type'] == TaskEvent.Type.ASSIGNED:
+                TaskAssignment.objects.create(task=task, student=student, assigned_by=mentor, assigned_at=at)
+            elif e['type'] == TaskEvent.Type.STATUS and e['to_value'] == Status.IN_REVIEW:
+                submission = TaskSubmission.objects.create(task=task, student=student, attempt=task.submissions.count() + 1, submitted_at=at)
+            elif e['type'] == TaskEvent.Type.STATUS and e['from_value'] == Status.IN_REVIEW and submission:
+                decision = Review.Decision.APPROVED if e['to_value'] == Status.COMPLETED else Review.Decision.RETURNED
+                Review.objects.create(submission=submission, reviewer=mentor, decision=decision, feedback=e.get('note', ''), reviewed_at=at)
+                submission = None
         if status == Status.IN_REVIEW:
             Task.objects.filter(pk=task.pk).update(submitted_at=created + gap * (len(events) - 1))
         return task
