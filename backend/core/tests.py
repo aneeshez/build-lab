@@ -110,7 +110,7 @@ class BuildLabAPITest(APITestCase):
         self.as_user('ananya')
         self.assertEqual(self.patch('T-110', {'title': 'Mine now'}).status_code, 403)
         self.assertEqual(self.patch('T-110', {'priority': 'high'}).status_code, 403)
-        self.assertEqual(self.patch('T-110', {'status': 'in_review'}).status_code, 403)  # todo -> in_review skips a step
+        self.assertEqual(self.patch('T-110', {'status': 'in_review'}).status_code, 400)  # todo -> in_review skips a step
 
     def test_student_blocks_with_a_reason_and_unblocks(self):
         self.as_user('ananya')
@@ -176,7 +176,7 @@ class BuildLabAPITest(APITestCase):
         self.assertEqual((r.data['task']['status'], r.data['submission']['attempt']), ('in_review', 2))  # T-108 was returned once
         self.assertEqual(r.data['submission']['link'], 'https://github.com/x/pull/7')
         self.assertIn('link', self.post('/api/tasks/T-103/submit/', {'link': 'not a link'}).data)
-        self.assertEqual(self.post('/api/tasks/T-110/submit/', {}).status_code, 403)  # To do: start it first
+        self.assertEqual(self.post('/api/tasks/T-110/submit/', {}).status_code, 400)  # To do: start it first
         self.as_user('karthik')
         self.assertEqual(self.post('/api/tasks/T-103/submit/', {}).status_code, 404)  # not his task
 

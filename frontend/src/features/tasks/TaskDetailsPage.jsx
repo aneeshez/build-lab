@@ -6,7 +6,7 @@ import PageHeader from '../../components/layout/PageHeader';
 import { Avatar, Button, Chip, ErrorState, Panel, PriorityChip, StatusChip, useToast } from '../../components/ui';
 import { useAuth } from '../../auth/AuthContext';
 import { STATUS_COLOR, statusLabel } from '../../config/statuses';
-import { canSetAnyStatus, openFeedback, statusActions } from '../../config/workflow';
+import { allowedTargets, canSetAnyStatus, openFeedback, statusActions } from '../../config/workflow';
 import { listSprints } from '../../services/sprintService';
 import { deleteTask, getTask, listMembers, updateTask } from '../../services/taskService';
 import { dueInfo, formatDateTime, formatShortDate } from '../../utils/dates';
@@ -206,6 +206,7 @@ export default function TaskDetailsPage() {
               task={task}
               actions={statusActions(task, user)}
               canSetAny={canSetAnyStatus(user)}
+              targets={allowedTargets(task, user)}
               busy={busy}
               onChange={(status, note) => save(status === 'blocked' ? { status, blockedReason: note } : { status }, note, statusDone(status))}
             />

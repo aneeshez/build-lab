@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Button, Field, Select, TextArea, TextInput } from '../../../components/ui';
 import { PRIORITIES, STATUSES, TAGS } from '../../../config/statuses';
+import { START_STATUSES, allowedTargets } from '../../../config/workflow';
+import { useAuth } from '../../../auth/AuthContext';
 import { daysFromToday } from '../../../utils/dates';
 import styles from './TaskEditor.module.css';
 
@@ -52,6 +54,12 @@ export default function TaskEditor({
     sprintId: initial.sprintId ?? '',
   });
   const [errors, setErrors] = useState({});
+  const { user } = useAuth();
+  // New tasks start as To do, In progress or Blocked; an existing task can only move where the workflow allows.
+  // Returning work (In review -> In progress) needs feedback, so it is done with the Return button, not here.
+  const statusChoices = isNew
+    ? START_STATUSES
+    : [initial.status, ...allowedTargets(initial, user).filter((s) => !(initial.status === 'in_review' && s === 'in_progress'))];
 
   // Errors the server found (e.g. an assignee from another team) go next to their fields.
   useEffect(() => {
@@ -118,7 +126,7 @@ export default function TaskEditor({
           block
           value={values.status}
           onChange={set('status')}
-          options={STATUSES.map((s) => ({ value: s.key, label: s.label }))}
+          options={STATUSES.filter((s) => statusChoices.includes(s.key)).map((s) => ({ value: s.key, label: s.label }))}
         />
       </Field>
 

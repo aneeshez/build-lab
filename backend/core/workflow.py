@@ -1,24 +1,7 @@
-"""
-Who may see and change what. The React app follows the same rules
-(frontend/src/config/permissions.js and workflow.js), but this file is the real gate.
 
-    Admin    sees everything, assigns mentors, manages users. Does not change tasks.
-    Mentor   works on the projects where they are the mentor: tasks, sprints, review.
-    Student  sees their team's project and sprints, and only the tasks assigned to them.
-             They move their own tasks: start, submit for review, block, unblock.
-"""
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from .models import Project, Role, Sprint, Status, Task
-
-# (from, to) status moves a student may make on their own task.
-STUDENT_MOVES = {
-    (Status.TODO, Status.IN_PROGRESS),        # Start
-    (Status.IN_PROGRESS, Status.IN_REVIEW),   # Submit (or resubmit) for review
-    (Status.TODO, Status.BLOCKED),            # Block, with a reason
-    (Status.IN_PROGRESS, Status.BLOCKED),
-    (Status.BLOCKED, Status.IN_PROGRESS),     # Unblock
-}
 
 
 def is_admin(user):
@@ -26,14 +9,19 @@ def is_admin(user):
 
 
 def is_mentor_of(user, project):
-    return user.role == Role.MENTOR and project.team.mentor_id == user.pk
+    return (
+        user.role == Role.MENTOR
+        and project.team.mentor_id == user.pk
+    )
 
 
 def visible_projects(user):
     if user.role == Role.ADMIN:
         return Project.objects.all()
+
     if user.role == Role.MENTOR:
         return Project.objects.filter(team__mentor=user)
+
     return Project.objects.filter(team_id=user.team_id)
 
 
@@ -44,53 +32,113 @@ def visible_sprints(user):
 def visible_tasks(user):
     if user.role == Role.ADMIN:
         return Task.objects.all()
+
     if user.role == Role.MENTOR:
         return Task.objects.filter(project__team__mentor=user)
+
     return Task.objects.filter(assignee=user)
 
 
-def status_change_error(user, task, new_status):
-    """None if the user may move the task to new_status, else a message saying why not."""
-    old = task.status
-    if new_status == old:
-        return None
-    if new_status not in Status.values:
-        return f'"{new_status}" is not a task status.'
-    if is_mentor_of(user, task.project):
-        return None  # mentors may set any status (returning work also needs feedback: checked in views)
-    if user.role == Role.STUDENT and task.assignee_id == user.pk:
-        if (old, new_status) not in STUDENT_MOVES:
-            return f"Students can't move a task from {Status(old).label} to {Status(new_status).label}. Your mentor approves work in review."
-        return None
-    return "You can't change this task."
-
-
-# ---------------------------------------------------------------------------------------------
-# Day 6 interface from docs/day6-plan.md (Contract 3). views.py calls these two functions.
-# TEMPORARY versions that keep today's rules; Rintu replaces them with the full transition table.
-# ---------------------------------------------------------------------------------------------
-
 def actor_role(user, task):
-    """"mentor", "student" (the assigned student), "admin" or None."""
+    """Return mentor, student, admin or None."""
     if is_admin(user):
-        return 'admin'
+        return "admin"
+
     if is_mentor_of(user, task.project):
-        return 'mentor'
+        return "mentor"
+
     if user.role == Role.STUDENT and task.assignee_id == user.pk:
-        return 'student'
+        return "student"
+
     return None
 
 
-def check_transition(user, task, new_status, *, feedback='', reason=''):
-    """Raise PermissionDenied (403) or ValidationError (400) if the user may not move the task to new_status."""
-    if new_status == task.status:
-        return
+# Each transition maps to the roles allowed to perform it.
+# "student" means the student the task is assigned to; "mentor" means the mentor of the task's team.
+TRANSITIONS = {
+    (Status.TODO, Status.IN_PROGRESS): {"student", "mentor"},
+    (Status.IN_PROGRESS, Status.IN_REVIEW): {"student"},
+    (Status.IN_REVIEW, Status.COMPLETED): {"mentor"},
+    (Status.IN_REVIEW, Status.IN_PROGRESS): {"mentor"},
+    (Status.TODO, Status.BLOCKED): {"student", "mentor"},
+    (Status.IN_PROGRESS, Status.BLOCKED): {"student", "mentor"},
+    (Status.IN_REVIEW, Status.BLOCKED): {"student", "mentor"},
+    (Status.BLOCKED, Status.IN_PROGRESS): {"student", "mentor"},
+    (Status.COMPLETED, Status.IN_PROGRESS): {"mentor"},
+}
+
+
+# Statuses a new task may start in (no skipping straight to review or completed).
+START_STATUSES = {Status.TODO, Status.IN_PROGRESS, Status.BLOCKED}
+
+# What to tell someone who may not make a move, by who is allowed to make it.
+ONLY_MENTOR = {
+    (Status.IN_REVIEW, Status.COMPLETED): "Only the mentor can approve work in review.",
+    (Status.IN_REVIEW, Status.IN_PROGRESS): "Only the mentor can return work with feedback.",
+    (Status.COMPLETED, Status.IN_PROGRESS): "Only the mentor can reopen a completed task.",
+}
+
+
+def _not_allowed_message(role, transition):
+    if role == "admin":
+        return "Admins can view tasks but not change them."
+    if role is None:
+        return "Only the assigned student or the team's mentor can change this task."
+    if transition in ONLY_MENTOR:
+        return ONLY_MENTOR[transition]
+    if transition == (Status.IN_PROGRESS, Status.IN_REVIEW):
+        return "Only the student this task is assigned to can submit it for review."
+    return "You can't make this change to the task."
+
+
+def check_transition(user, task, new_status, *, feedback="", reason=""):
+    """Check whether the user can perform a task status transition."""
+
+    old_status = task.status
+
     if new_status not in Status.values:
-        raise ValidationError({'status': [f'"{new_status}" is not a task status.']})
-    problem = status_change_error(user, task, new_status)
-    if problem:
-        raise PermissionDenied(problem)
-    if task.status == Status.IN_REVIEW and new_status == Status.IN_PROGRESS and not feedback.strip():
-        raise ValidationError({'feedback': ['Write feedback for the student: what needs fixing?']})
-    if new_status == Status.BLOCKED and not (reason or task.blocked_reason or '').strip():
-        raise ValidationError({'blockedReason': ['Say what is blocking the task.']})
+        raise ValidationError({
+            "status": [f'"{new_status}" is not a task status.']
+        })
+
+    if new_status == old_status:
+        return
+
+    transition = (old_status, new_status)
+
+    # Check whether this transition exists.
+    if transition not in TRANSITIONS:
+        old_label = Status(old_status).label
+        new_label = Status(new_status).label
+
+        raise ValidationError({
+            "status": [
+                f"Can't move a task from {old_label} to {new_label}."
+            ]
+        })
+
+    role = actor_role(user, task)
+
+    # Check whether this user can perform the transition.
+    if role not in TRANSITIONS[transition]:
+        raise PermissionDenied(_not_allowed_message(role, transition))
+
+    # A task must have an assignee before submission.
+    if new_status == Status.IN_REVIEW and not task.assignee_id:
+        raise ValidationError({
+            "status": ["Assign the task to a student before submitting for review."]
+        })
+
+    # Mentor must provide feedback when returning work.
+    if transition == (Status.IN_REVIEW, Status.IN_PROGRESS):
+        if not feedback.strip():
+            raise ValidationError({
+                "feedback": ["Write feedback for the student: what needs fixing?"]
+            })
+
+    # Blocking requires a reason.
+    if new_status == Status.BLOCKED:
+        if not (reason or task.blocked_reason or "").strip():
+            raise ValidationError({
+                "blockedReason": ["Say what is blocking the task."]
+            })
