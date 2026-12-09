@@ -12,10 +12,11 @@ const NOTE_TEXT = {
 /**
  * Shows where the task is and the status changes this user may make.
  * actions: from config/workflow.js statusActions(task, user)
- * canSetAny: show the "set any status" dropdown (mentors)
+ * canSetAny: show the "set the status" dropdown (mentors); it lists only the moves in `targets`
+ * targets: statuses the user may move the task to (config/workflow.js allowedTargets)
  * onChange(status, note): the note is the feedback (Return) or the reason (Block).
  */
-export default function StatusControl({ task, actions, canSetAny = false, busy, onChange }) {
+export default function StatusControl({ task, actions, canSetAny = false, targets = [], busy, onChange }) {
   const [noteFor, setNoteFor] = useState(null); // null | 'return' | 'block'
   const [note, setNote] = useState('');
   const step = flowIndex(task.status);
@@ -87,7 +88,7 @@ export default function StatusControl({ task, actions, canSetAny = false, busy, 
             </div>
           )}
 
-          {canSetAny && (
+          {canSetAny && targets.length > 0 && (
             <Field id="status-select" label="Or set the status">
               <Select
                 id="status-select"
@@ -96,12 +97,12 @@ export default function StatusControl({ task, actions, canSetAny = false, busy, 
                 disabled={busy}
                 value={task.status}
                 onChange={choose}
-                options={STATUSES.map((s) => ({ value: s.key, label: s.label }))}
+                options={STATUSES.filter((s) => s.key === task.status || targets.includes(s.key)).map((s) => ({ value: s.key, label: s.label }))}
               />
             </Field>
           )}
 
-          {!actions.length && !canSetAny && (
+          {!actions.length && !(canSetAny && targets.length) && (
             <p className={styles.readOnly}>
               {task.status === 'in_review'
                 ? "Submitted. Waiting for the mentor's review."

@@ -22,7 +22,7 @@ from rest_framework.response import Response
 from .convert import event_json, projects_json, sprint_json, submission_json, task_json, user_json
 from .models import Priority, Project, Review, Role, Sprint, Status, Task, TaskEvent, Team, User
 from .records import record_assignment, record_review, record_submission
-from .workflow import check_transition, is_admin, is_mentor_of, visible_projects, visible_sprints, visible_tasks
+from .workflow import START_STATUSES, check_transition, is_admin, is_mentor_of, visible_projects, visible_sprints, visible_tasks
 
 TAGS = ['Frontend', 'Backend', 'Database', 'Docs', 'DevOps', 'Testing']
 
@@ -321,8 +321,8 @@ def _apply_task_changes(task, d, user, creating=False):
     if not creating:
         # Who may make this move, and what it needs (feedback, a reason): workflow.py decides.
         check_transition(user, task, new_status, feedback=note, reason=(d.get('blockedReason') or note or ''))
-    elif new_status not in Status.values:
-        errors['status'] = 'Pick a status.'
+    elif new_status not in START_STATUSES:
+        errors['status'] = 'A new task starts as To do, In progress or Blocked.'
     if new_status == Status.BLOCKED:
         reason = (d.get('blockedReason') or note or task.blocked_reason or '').strip()
         if not reason:

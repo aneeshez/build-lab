@@ -60,3 +60,34 @@ export function statusActions(task, user) {
 
 /** Mentors may also jump a task to any status from a dropdown. */
 export const canSetAnyStatus = (user) => user?.role === 'mentor';
+
+/*
+ * The same transition table as backend/core/workflow.py, so the app only offers moves the server accepts.
+ * Keep the two in step. Key "from>to", value = who may make the move.
+ */
+const TRANSITIONS = {
+  'todo>in_progress': ['student', 'mentor'],
+  'in_progress>in_review': ['student'],
+  'in_review>completed': ['mentor'],
+  'in_review>in_progress': ['mentor'],
+  'todo>blocked': ['student', 'mentor'],
+  'in_progress>blocked': ['student', 'mentor'],
+  'in_review>blocked': ['student', 'mentor'],
+  'blocked>in_progress': ['student', 'mentor'],
+  'completed>in_progress': ['mentor'],
+};
+
+/** Statuses a new task may start in. */
+export const START_STATUSES = ['todo', 'in_progress', 'blocked'];
+
+/** "mentor", "student" (the assigned student), "admin" or null. Mentors only ever see their own teams' tasks. */
+const roleOn = (task, user) =>
+  user?.role === 'admin' ? 'admin' : user?.role === 'mentor' ? 'mentor' : user?.role === 'student' && task.assigneeId === user.id ? 'student' : null;
+
+/** The statuses this user may move the task to from its current status. */
+export function allowedTargets(task, user) {
+  const role = roleOn(task, user);
+  return Object.entries(TRANSITIONS)
+    .filter(([key, roles]) => key.startsWith(`${task.status}>`) && roles.includes(role))
+    .map(([key]) => key.split('>')[1]);
+}
