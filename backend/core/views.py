@@ -334,7 +334,8 @@ def _apply_task_changes(task, d, user, creating=False):
         if new_status == Status.IN_REVIEW:
             task.submitted_at = timezone.now()
         if not creating:
-            events.append(dict(type=TaskEvent.Type.STATUS, from_value=old_status, to_value=new_status, note=note))
+            status_note = task.blocked_reason if new_status == Status.BLOCKED else note
+            events.append(dict(type=TaskEvent.Type.STATUS, from_value=old_status, to_value=new_status, note=status_note))
         task.status = new_status
 
     if not creating:

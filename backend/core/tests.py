@@ -124,6 +124,7 @@ class BuildLabAPITest(APITestCase):
         self.assertIn('blockedReason', self.patch('T-103', {'status': 'blocked'}).data)
         r = self.patch('T-103', {'status': 'blocked', 'blockedReason': 'No test data yet', 'note': 'No test data yet'})
         self.assertEqual(r.data['blockedReason'], 'No test data yet')
+        self.assertEqual(r.data['history'][-1]['note'], 'No test data yet')
         r = self.patch('T-103', {'status': 'in_progress'})
         self.assertEqual((r.data['status'], r.data['blockedReason']), ('in_progress', ''))
 
