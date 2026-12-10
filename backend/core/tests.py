@@ -61,6 +61,13 @@ class BuildLabAPITest(APITestCase):
         self.assertTrue(r.data and all(t['status'] == 'in_review' and t['assigneeId'] == 'ananya' for t in r.data))
         self.assertTrue(all(t['sprintId'] == 'S-04' for t in self.client.get('/api/tasks/?sprint=S-04').data))
 
+    def test_task_detail_returns_full_task_to_a_user_who_can_see_it(self):
+        self.as_user('rahul')
+        r = self.client.get('/api/tasks/T-110/')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual((r.data['id'], r.data['projectId'], r.data['assigneeId']), ('T-110', 'attendance', 'ananya'))
+        self.assertIn('history', r.data)
+
     # ---------------------------------------------------------------- creating and assigning
 
     def new_task(self, **extra):
